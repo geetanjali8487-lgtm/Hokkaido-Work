@@ -8,9 +8,9 @@ Hokkaido Work is a job-search resource for international students, career restar
 
 ## Project scope
 
-The GitHub Pages site includes an interactive job board. It retrieves recent remote listings eligible for Japan from the public Jobicy API and supports keyword, employment type, early-career, and explicit no-Japanese-required filters. Each listing links to Jobicy. The site also links to Japan job searches for on-site opportunities. Applicants should verify eligibility and language requirements with the employer.
+The site retrieves recent remote listings eligible for Japan from Jobicy and Japan-located postings from selected employer boards on Greenhouse. Visitors can group jobs by skill or source, and filter by keyword, employment type, early career and explicit Japanese-language requirements.
 
-The browser loads the feed directly. If it is unavailable, visitors can retry or use the external search links. The feed covers remote roles and does not provide comprehensive on-site Hokkaido listings.
+Greenhouse boards currently include Stripe, Airbnb, Datadog, MongoDB, Elastic, Anthropic, Databricks, Figma and GitLab. Listings are fetched in the browser. Language and employment-type matching use text heuristics and should be confirmed with the employer. Some boards may have no current Japan openings.
 
 ## Search topics
 

@@ -52,13 +52,20 @@
     .callout{background:var(--green);color:white;padding:46px 48px;display:flex;align-items:center;justify-content:space-between;gap:35px}.callout h2{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.06em;margin:9px 0 10px;max-width:580px}.callout p{margin:0;color:#d0ded5;font-size:14px}.callout .eyebrow{color:var(--lime)}.callout .btn{background:var(--lime);color:var(--ink);white-space:nowrap}
     footer{padding:32px 0 38px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.foot-brand{color:var(--ink);font-weight:800}
     @media(max-width:760px){.wrap{width:min(100% - 32px,560px)}header{height:66px}nav{gap:15px}nav a:not(.nav-cta){display:none}.hero{padding:58px 0 48px;grid-template-columns:1fr;gap:35px}h1{font-size:clamp(55px,16vw,82px)}.art{min-height:350px}.strip{gap:0}.stat{padding:0 12px}.stat strong{font-size:15px}.stat span{font-size:10px}.content{padding:65px 0!important}.section-head{display:block}.section-head p{margin-top:18px}.cards{grid-template-columns:1fr}.card{min-height:185px}.card h3{margin-top:22px}.callout{padding:32px 25px;display:block}.callout .btn{margin-top:23px}footer{gap:15px;align-items:flex-start;flex-direction:column}}
+  
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #527c35;outline-offset:3px}
+    .card{text-decoration:none;transition:transform .15s}.card:hover{transform:translateY(-3px)}.card .action{font-size:13px;font-weight:750;margin-top:16px;color:var(--green)}
+    .finder{border-top:1px solid var(--line)}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:24px 0}
+    .filters label{display:grid;gap:5px;font-size:13px;font-weight:700}.filters input,.filters select,.filters button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:11px;background:white;color:var(--ink)}
+    .filters button{background:var(--green);color:white;cursor:pointer}.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.job{background:white;border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:9px;border-radius:8px}.job h3{font-size:20px;line-height:1.2;margin:0}.job p{margin:0;color:var(--muted);font-size:14px}.job a{margin-top:auto;font-weight:700;color:var(--green)}.status{color:var(--muted)}.sources{display:flex;gap:14px;flex-wrap:wrap;margin-top:20px;font-size:14px}
+    @media(max-width:760px){.job-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <a class="brand" href="#" aria-label="Hokkaido Work home"><span class="mark">北</span><span>Hokkaido Work</span></a>
-      <nav aria-label="Main navigation"><a href="#why-hokkaido">Jobs in Hokkaido</a><a href="#get-started">Job search FAQ</a><a class="nav-cta" href="#get-started">Explore job options <span class="arrow">↗</span></a></nav>
+      <nav aria-label="Main navigation"><a href="#why-hokkaido">Jobs in Hokkaido</a><a href="#get-started">Job search FAQ</a><a class="nav-cta" href="#job-listings">Explore job options <span class="arrow">↗</span></a></nav>
     </header>
     <main>
       <section class="hero">
@@ -66,7 +73,7 @@
           <div class="eyebrow">Work in Hokkaido, Japan</div>
           <h1>Full-time and part-time jobs in Japan—no Japanese required.</h1>
           <p class="lead">For international students, people restarting a career, and other international job seekers exploring work in Hokkaido and elsewhere in Japan.</p>
-          <div class="buttons"><a class="btn btn-dark" href="#get-started">Explore job options <span class="arrow">↗</span></a><a class="btn btn-line" href="#why-hokkaido">Jobs in Hokkaido <span class="arrow">↓</span></a></div>
+          <div class="buttons"><a class="btn btn-dark" href="#job-listings">Explore job options <span class="arrow">↗</span></a><a class="btn btn-line" href="#why-hokkaido">Jobs in Hokkaido <span class="arrow">↓</span></a></div>
         </div>
         <div class="art"><img src="https://images.unsplash.com/photo-1694155011869-6ec870281cfa?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixid=NHwxMjA3fDA%3D&amp;ixlib=rb-4.1.0&amp;q=60&amp;w=1800" alt="Colorful flower fields at Shikisai-no-Oka in Biei, Hokkaido, with mountains in the distance" width="1800" height="1200" fetchpriority="high"><span class="art-label">Hokkaido, Japan</span><span class="photo-credit">Photo by <a href="https://unsplash.com/@jcs_chen?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText" target="_blank" rel="noopener noreferrer">Zion C</a> on <a href="https://unsplash.com/photos/a-field-of-flowers-with-mountains-in-the-background-qfVIIIXaB18?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText" target="_blank" rel="noopener noreferrer">Unsplash</a></span></div>
       </section>
@@ -74,10 +81,25 @@
       <section class="content" id="why-hokkaido">
         <div class="section-head"><div><div class="eyebrow">Jobs in Hokkaido and across Japan</div><h2>Where to find work in Japan</h2></div><p>Explore opportunities in Hokkaido and elsewhere in Japan. Hokkaido Work is built for international job seekers, including students and people returning to work.</p></div>
         <div class="cards">
-          <article class="card"><span class="num">01 / JOB TYPE</span><div><h3>Full-time and part-time jobs</h3><p>Compare full-time roles and part-time work options to find a schedule that fits your next step.</p></div></article>
-          <article class="card"><span class="num">02 / WHO IT'S FOR</span><div><h3>For students and career restarters</h3><p>International students, career changers, and people returning to work after a break are welcome.</p></div></article>
-          <article class="card"><span class="num">03 / LANGUAGE</span><div><h3>Jobs that do not require Japanese</h3><p>Look for openings that clearly state Japanese is not required. Confirm each employer's language and application requirements before applying.</p></div></article>
+          <a class="card" href="#job-listings" data-preset="all"><span class="num">01 / JOB TYPE</span><div><h3>Full-time and part-time jobs</h3><p>Compare available work schedules.</p><span class="action">Browse jobs ↓</span></div></a>
+          <a class="card" href="#job-listings" data-preset="entry"><span class="num">02 / WHO IT'S FOR</span><div><h3>For students and career restarters</h3><p>Explore entry-level and internship listings. Check eligibility with each employer.</p><span class="action">Browse early-career jobs ↓</span></div></a>
+          <a class="card" href="#job-listings" data-preset="language"><span class="num">03 / LANGUAGE</span><div><h3>Jobs that do not require Japanese</h3><p>Find listings that explicitly mention Japanese is not required.</p><span class="action">Browse language matches ↓</span></div></a>
         </div>
+      </section>
+      <section class="content finder" id="job-listings">
+        <div class="eyebrow">Job board</div><div class="section-head"><div><h2>Explore job listings</h2></div></div>
+        <p class="status">Live remote listings from Jobicy that may accept applicants in Japan. Location and language eligibility vary. On-site Hokkaido roles are available through the search links below.</p>
+        <form class="filters" id="filters">
+          <label>Keyword <input id="keyword" placeholder="e.g. design"></label>
+          <label>Job type <select id="type"><option value="">All types</option><option value="full time">Full-time</option><option value="part time">Part-time</option><option value="contract">Contract</option><option value="intern">Internship</option></select></label>
+          <label>Audience <select id="audience"><option value="">All levels</option><option value="entry">Early career</option></select></label>
+          <label>Language <select id="language"><option value="">Any</option><option value="no-japanese">Explicitly no Japanese required</option></select></label>
+          <button type="reset">Clear filters</button>
+        </form>
+        <p id="job-status" class="status" role="status" aria-live="polite">Loading listings…</p>
+        <button id="retry" type="button" hidden>Retry loading</button>
+        <div id="job-grid" class="job-grid"></div>
+        <div class="sources"><a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Listings by Jobicy ↗</a><a href="https://jp.indeed.com/jobs?q=Japanese+not+required&amp;l=Hokkaido" target="_blank" rel="noopener noreferrer">Search Hokkaido on Indeed ↗</a><a href="https://www.careercross.com/en/job-search" target="_blank" rel="noopener noreferrer">Search CareerCross ↗</a></div>
       </section>
       <section class="callout" id="get-started">
         <div><div class="eyebrow">Job search in Japan: common questions</div><h2>Can I work in Japan without speaking Japanese?</h2><p>Hokkaido Work is designed for international students, career restarters, and other international job seekers. It focuses on full-time and part-time opportunities in Japan where Japanese is not required.</p></div>
@@ -86,5 +108,56 @@
     </main>
     <footer><span class="foot-brand">Hokkaido Work　北のしごと</span><span>Full-time and part-time jobs in Hokkaido and across Japan for international job seekers.</span></footer>
   </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    let jobs = [];
+    const normalize = value => String(value || '').toLowerCase().replace(/[-_]/g,' ');
+    const plain = value => { const doc = new DOMParser().parseFromString(String(value || ''),'text/html'); return doc.body.textContent || ''; };
+    const noJapanese = /(?:japanese(?:\s+language)?\s+(?:is\s+)?(?:not\s+(?:required|necessary|needed)|optional)|no\s+japanese(?:\s+language)?\s+(?:required|needed|necessary)|日本語(?:能力)?(?:は|が)?(?:不要|不問))/i;
+    function render() {
+      const keyword = normalize($('keyword').value.trim()), type = $('type').value, audience = $('audience').value, language = $('language').value;
+      const matches = jobs.filter(j => {
+        const title = normalize(j.jobTitle), desc = plain(j.jobDescription || j.jobExcerpt), text = normalize([j.jobTitle,j.companyName,j.jobIndustry,desc].join(' '));
+        const types = normalize([].concat(j.jobType || [],j.jobTypeSlugs || []).join(' '));
+        const level = normalize([j.jobLevel || '', ...[].concat(j.jobLevelSlugs || [])].join(' '));
+        return (!keyword || text.includes(keyword)) && (!type || types.includes(type) || (type === 'intern' && level.includes('intern'))) &&
+          (!audience || /entry|junior|intern|graduate|associate/.test(level + ' ' + title)) && (!language || noJapanese.test(desc));
+      });
+      const grid = $('job-grid'); grid.replaceChildren();
+      $('job-status').textContent = matches.length ? matches.length + ' matching remote listings' : 'No matching listings in the current feed. Try clearing filters or use the Japan job search links below.';
+      matches.forEach(j => {
+        let url; try { url = new URL(j.url); } catch { return; }
+        if (url.protocol !== 'https:' || !(url.hostname === 'jobicy.com' || url.hostname.endsWith('.jobicy.com'))) return;
+        const card = document.createElement('article'); card.className = 'job';
+        const title = document.createElement('h3'); title.textContent = j.jobTitle || 'Job opening';
+        const meta = document.createElement('p'); meta.textContent = [j.companyName, [].concat(j.jobType || []).join(', '), j.jobGeo].filter(Boolean).join(' · ');
+        const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'View on Jobicy ↗';
+        card.append(title,meta,link); grid.append(card);
+      });
+    }
+    async function loadJobs() {
+      $('retry').hidden = true; $('job-status').textContent = 'Loading listings…';
+      try {
+        const response = await fetch('https://jobicy.com/api/jobs?count=100&geo=japan', {signal: AbortSignal.timeout(15000)});
+        if (!response.ok) throw new Error('Feed unavailable');
+        const data = await response.json(); if (!Array.isArray(data.jobs)) throw new Error('Invalid feed');
+        jobs = data.jobs; render();
+      } catch {
+        $('job-status').textContent = 'The live feed could not be loaded. Retry or use the Japan job search links below.';
+        $('retry').hidden = false;
+      }
+    }
+    $('filters').addEventListener('submit', e => e.preventDefault());
+    $('filters').addEventListener('input', () => { if ($('retry').hidden) render(); });
+    $('filters').addEventListener('reset', () => setTimeout(() => { if ($('retry').hidden) render(); }, 0));
+    document.querySelectorAll('[data-preset]').forEach(a => a.addEventListener('click', () => {
+      $('filters').reset();
+      if (a.dataset.preset === 'entry') $('audience').value = 'entry';
+      if (a.dataset.preset === 'language') $('language').value = 'no-japanese';
+      if ($('retry').hidden) render();
+    }));
+    $('retry').addEventListener('click', loadJobs);
+    loadJobs();
+  </script>
 </body>
 </html>

@@ -59,7 +59,7 @@
     .filters label{display:grid;gap:5px;font-size:13px;font-weight:700}.filters input,.filters select,.filters button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:11px;background:white;color:var(--ink)}
     .filters button{background:var(--green);color:white;cursor:pointer}.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.job{background:white;border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:9px;border-radius:8px}.job h3{font-size:20px;line-height:1.2;margin:0}.job p{margin:0;color:var(--muted);font-size:14px}.job a{margin-top:auto;font-weight:700;color:var(--green)}.status{color:var(--muted)}.sources{display:flex;gap:14px;flex-wrap:wrap;margin-top:20px;font-size:14px}
     @media(max-width:760px){.job-grid{grid-template-columns:1fr}}
-  </style>
+  .job-group{margin:26px 0}.job-group h3.group-title{font-size:23px;letter-spacing:-.04em;margin:0 0 12px}.job .source-label{font-size:12px;font-weight:700;color:var(--green)}.group-note{font-size:13px;color:var(--muted)}</style>
 </head>
 <body>
   <div class="wrap">
@@ -94,11 +94,13 @@
           <label>Job type <select id="type"><option value="">All types</option><option value="full time">Full-time</option><option value="part time">Part-time</option><option value="contract">Contract</option><option value="intern">Internship</option></select></label>
           <label>Audience <select id="audience"><option value="">All levels</option><option value="entry">Early career</option></select></label>
           <label>Language <select id="language"><option value="">Any</option><option value="no-japanese">Explicitly no Japanese required</option></select></label>
+          <label>Group by <select id="group"><option value="skill">Skills / field</option><option value="source">Source website</option><option value="none">No grouping</option></select></label>
           <button type="reset">Clear filters</button>
         </form>
         <p id="job-status" class="status" role="status" aria-live="polite">Loading listings…</p>
         <button id="retry" type="button" hidden>Retry loading</button>
-        <div id="job-grid" class="job-grid"></div>
+        <div id="job-grid"></div>
+        <p class="group-note">Skill groups are estimated from job titles and fields. Check each listing for the employer’s requirements.</p>
         <div class="sources"><a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Listings by Jobicy ↗</a><a href="https://jp.indeed.com/jobs?q=Japanese+not+required&amp;l=Hokkaido" target="_blank" rel="noopener noreferrer">Search Hokkaido on Indeed ↗</a><a href="https://www.careercross.com/en/job-search" target="_blank" rel="noopener noreferrer">Search CareerCross ↗</a></div>
       </section>
       <section class="callout" id="get-started">
@@ -114,6 +116,22 @@
     const normalize = value => String(value || '').toLowerCase().replace(/[-_]/g,' ');
     const plain = value => { const doc = new DOMParser().parseFromString(String(value || ''),'text/html'); return doc.body.textContent || ''; };
     const noJapanese = /(?:japanese(?:\s+language)?\s+(?:is\s+)?(?:not\s+(?:required|necessary|needed)|optional)|no\s+japanese(?:\s+language)?\s+(?:required|needed|necessary)|日本語(?:能力)?(?:は|が)?(?:不要|不問))/i;
+    const skillGroups = [
+      ['Data & AI', /\b(data scientist|data analyst|data engineer|machine learning|artificial intelligence|analytics|llm|ai researcher)\b/i],
+      ['Software & technology', /\b(software|developer|engineer|programming|devops|cloud|frontend|backend|cybersecurity|it support|systems administrator)\b/i],
+      ['Design & creative', /\b(design|designer|ux|ui|illustrator|creative|video|motion graphics)\b/i],
+      ['Writing & content', /\b(writer|copywriter|editor|writing|content|journalist|translator|translation)\b/i],
+      ['Marketing & sales', /\b(marketing|sales|growth|seo|account executive|business development|advertising)\b/i],
+      ['Customer support', /\b(customer support|customer service|customer success|help desk|technical support)\b/i],
+      ['Business & operations', /\b(operations|finance|accountant|project manager|product manager|human resources|recruiter|legal|administration)\b/i],
+      ['Teaching & education', /\b(teacher|teaching|education|tutor|instructor|curriculum)\b/i]
+    ];
+    function skillFor(job) {
+      const title = String(job.jobTitle || '');
+      const match = skillGroups.find(([, pattern]) => pattern.test(title));
+      if (match) return match[0];
+      return skillGroups.find(([, pattern]) => pattern.test(String(job.jobIndustry || '')))?.[0] || 'Other fields';
+    }
     function render() {
       const keyword = normalize($('keyword').value.trim()), type = $('type').value, audience = $('audience').value, language = $('language').value;
       const matches = jobs.filter(j => {
@@ -125,6 +143,8 @@
       });
       const grid = $('job-grid'); grid.replaceChildren();
       $('job-status').textContent = matches.length ? matches.length + ' matching remote listings' : 'No matching listings in the current feed. Try clearing filters or use the Japan job search links below.';
+      const groupMode = $('group').value;
+      const groups = new Map();
       matches.forEach(j => {
         let url; try { url = new URL(j.url); } catch { return; }
         if (url.protocol !== 'https:' || !(url.hostname === 'jobicy.com' || url.hostname.endsWith('.jobicy.com'))) return;
@@ -132,7 +152,21 @@
         const title = document.createElement('h3'); title.textContent = j.jobTitle || 'Job opening';
         const meta = document.createElement('p'); meta.textContent = [j.companyName, [].concat(j.jobType || []).join(', '), j.jobGeo].filter(Boolean).join(' · ');
         const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'View on Jobicy ↗';
-        card.append(title,meta,link); grid.append(card);
+        const source = document.createElement('p'); source.className = 'source-label'; source.textContent = 'Source: Jobicy';
+        card.append(title,meta,source,link);
+        const group = groupMode === 'skill' ? skillFor(j) : groupMode === 'source' ? 'Jobicy' : 'All listings';
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(card);
+      });
+      const names = [...groups.keys()].sort((a,b) => a.localeCompare(b));
+      names.forEach(name => {
+        const section = document.createElement('section'); section.className = 'job-group';
+        if (groupMode !== 'none') {
+          const heading = document.createElement('h3'); heading.className = 'group-title';
+          heading.textContent = name + ' (' + groups.get(name).length + ')'; section.append(heading);
+        }
+        const cards = document.createElement('div'); cards.className = 'job-grid';
+        cards.append(...groups.get(name)); section.append(cards); grid.append(section);
       });
     }
     async function loadJobs() {

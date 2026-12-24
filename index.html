@@ -88,7 +88,7 @@
       </section>
       <section class="content finder" id="job-listings">
         <div class="eyebrow">Job board</div><div class="section-head"><div><h2>Explore job listings</h2></div></div>
-        <p class="status">Live remote listings from Jobicy that may accept applicants in Japan. Location and language eligibility vary. On-site Hokkaido roles are available through the search links below.</p>
+        <p class="status">Browse remote roles from Jobicy and Japan-based openings from selected employers via Greenhouse. Location, language and eligibility requirements vary. Check each employer’s listing before applying.</p>
         <form class="filters" id="filters">
           <label>Keyword <input id="keyword" placeholder="e.g. design"></label>
           <label>Job type <select id="type"><option value="">All types</option><option value="full time">Full-time</option><option value="part time">Part-time</option><option value="contract">Contract</option><option value="intern">Internship</option></select></label>
@@ -101,7 +101,7 @@
         <button id="retry" type="button" hidden>Retry loading</button>
         <div id="job-grid"></div>
         <p class="group-note">Skill groups are estimated from job titles and fields. Check each listing for the employer’s requirements.</p>
-        <div class="sources"><a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Listings by Jobicy ↗</a><a href="https://jp.indeed.com/jobs?q=Japanese+not+required&amp;l=Hokkaido" target="_blank" rel="noopener noreferrer">Search Hokkaido on Indeed ↗</a><a href="https://www.careercross.com/en/job-search" target="_blank" rel="noopener noreferrer">Search CareerCross ↗</a></div>
+        <div class="sources"><a href="https://www.greenhouse.io/" target="_blank" rel="noopener noreferrer">Greenhouse ↗</a><a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy ↗</a><a href="https://jp.indeed.com/jobs?q=Japanese+not+required&amp;l=Hokkaido" target="_blank" rel="noopener noreferrer">Search Hokkaido on Indeed ↗</a><a href="https://www.careercross.com/en/job-search" target="_blank" rel="noopener noreferrer">Search CareerCross ↗</a></div>
       </section>
       <section class="callout" id="get-started">
         <div><div class="eyebrow">Job search in Japan: common questions</div><h2>Can I work in Japan without speaking Japanese?</h2><p>Hokkaido Work is designed for international students, career restarters, and other international job seekers. It focuses on full-time and part-time opportunities in Japan where Japanese is not required.</p></div>
@@ -112,10 +112,14 @@
   </div>
   <script>
     const $ = id => document.getElementById(id);
-    let jobs = [];
     const normalize = value => String(value || '').toLowerCase().replace(/[-_]/g,' ');
-    const plain = value => { const doc = new DOMParser().parseFromString(String(value || ''),'text/html'); return doc.body.textContent || ''; };
+    const plain = value => new DOMParser().parseFromString(String(value || ''),'text/html').body.textContent || '';
     const noJapanese = /(?:japanese(?:\s+language)?\s+(?:is\s+)?(?:not\s+(?:required|necessary|needed)|optional)|no\s+japanese(?:\s+language)?\s+(?:required|needed|necessary)|日本語(?:能力)?(?:は|が)?(?:不要|不問))/i;
+    const boards = ['stripe','airbnb','datadog','mongodb','elastic','anthropic','databricks','figma','gitlab'];
+    const companyNames = {stripe:'Stripe',airbnb:'Airbnb',datadog:'Datadog',mongodb:'MongoDB',elastic:'Elastic',anthropic:'Anthropic',databricks:'Databricks',figma:'Figma',gitlab:'GitLab'};
+    const japan = /\b(Japan|Tokyo|Sapporo|Hokkaido|Osaka|Kyoto|Nagoya|Fukuoka|Yokohama)\b|日本|東京|札幌|北海道|大阪/i;
+    let jobs = [], failures = 0, loading = false, detailsLoading = false;
+    const detailed = new Set();
     const skillGroups = [
       ['Data & AI', /\b(data scientist|data analyst|data engineer|machine learning|artificial intelligence|analytics|llm|ai researcher)\b/i],
       ['Software & technology', /\b(software|developer|engineer|programming|devops|cloud|frontend|backend|cybersecurity|it support|systems administrator)\b/i],
@@ -135,33 +139,34 @@
     function render() {
       const keyword = normalize($('keyword').value.trim()), type = $('type').value, audience = $('audience').value, language = $('language').value;
       const matches = jobs.filter(j => {
-        const title = normalize(j.jobTitle), desc = plain(j.jobDescription || j.jobExcerpt), text = normalize([j.jobTitle,j.companyName,j.jobIndustry,desc].join(' '));
+        const title = normalize(j.jobTitle), desc = plain(j.jobDescription || j.jobExcerpt);
+        const text = normalize([j.jobTitle,j.companyName,j.jobIndustry,desc].join(' '));
         const types = normalize([].concat(j.jobType || [],j.jobTypeSlugs || []).join(' '));
         const level = normalize([j.jobLevel || '', ...[].concat(j.jobLevelSlugs || [])].join(' '));
         return (!keyword || text.includes(keyword)) && (!type || types.includes(type) || (type === 'intern' && level.includes('intern'))) &&
           (!audience || /entry|junior|intern|graduate|associate/.test(level + ' ' + title)) && (!language || noJapanese.test(desc));
       });
       const grid = $('job-grid'); grid.replaceChildren();
-      $('job-status').textContent = matches.length ? matches.length + ' matching remote listings' : 'No matching listings in the current feed. Try clearing filters or use the Japan job search links below.';
-      const groupMode = $('group').value;
-      const groups = new Map();
+      $('job-status').textContent = (loading || detailsLoading ? 'Loading additional listings… ' : '') +
+        matches.length + ' matching listings' + (failures ? ' · Some feeds are unavailable. Retry to refresh.' : '') +
+        (!matches.length && !loading && !detailsLoading ? ' · Try clearing filters.' : '');
+      const groups = new Map(), mode = $('group').value;
       matches.forEach(j => {
         let url; try { url = new URL(j.url); } catch { return; }
-        if (url.protocol !== 'https:' || !(url.hostname === 'jobicy.com' || url.hostname.endsWith('.jobicy.com'))) return;
+        if (url.protocol !== 'https:') return;
         const card = document.createElement('article'); card.className = 'job';
         const title = document.createElement('h3'); title.textContent = j.jobTitle || 'Job opening';
         const meta = document.createElement('p'); meta.textContent = [j.companyName, [].concat(j.jobType || []).join(', '), j.jobGeo].filter(Boolean).join(' · ');
-        const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'View on Jobicy ↗';
-        const source = document.createElement('p'); source.className = 'source-label'; source.textContent = 'Source: Jobicy';
+        const source = document.createElement('p'); source.className = 'source-label'; source.textContent = 'Source: ' + j.source;
+        const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'View on ' + j.source + ' ↗';
         card.append(title,meta,source,link);
-        const group = groupMode === 'skill' ? skillFor(j) : groupMode === 'source' ? 'Jobicy' : 'All listings';
+        const group = mode === 'skill' ? skillFor(j) : mode === 'source' ? j.source : 'All listings';
         if (!groups.has(group)) groups.set(group, []);
         groups.get(group).push(card);
       });
-      const names = [...groups.keys()].sort((a,b) => a.localeCompare(b));
-      names.forEach(name => {
+      [...groups.keys()].sort((a,b) => a.localeCompare(b)).forEach(name => {
         const section = document.createElement('section'); section.className = 'job-group';
-        if (groupMode !== 'none') {
+        if (mode !== 'none') {
           const heading = document.createElement('h3'); heading.className = 'group-title';
           heading.textContent = name + ' (' + groups.get(name).length + ')'; section.append(heading);
         }
@@ -169,26 +174,83 @@
         cards.append(...groups.get(name)); section.append(cards); grid.append(section);
       });
     }
+    async function getJson(url) {
+      const response = await fetch(url, {signal: AbortSignal.timeout(25000)});
+      if (!response.ok) throw new Error('Feed unavailable');
+      return response.json();
+    }
+    function mapBoard(job, board) {
+      const location = job.location?.name || '';
+      return {
+        id: board + ':' + job.id, board, source: 'Greenhouse',
+        jobTitle: job.title, companyName: companyNames[board] || board, jobGeo: location,
+        jobIndustry: (job.departments || []).map(d => d.name).join(', '),
+        jobDescription: job.content || '', jobType: [], url: job.absolute_url
+      };
+    }
     async function loadJobs() {
-      $('retry').hidden = true; $('job-status').textContent = 'Loading listings…';
-      try {
-        const response = await fetch('https://jobicy.com/api/jobs?count=100&geo=japan', {signal: AbortSignal.timeout(15000)});
-        if (!response.ok) throw new Error('Feed unavailable');
-        const data = await response.json(); if (!Array.isArray(data.jobs)) throw new Error('Invalid feed');
-        jobs = data.jobs; render();
-      } catch {
-        $('job-status').textContent = 'The live feed could not be loaded. Retry or use the Japan job search links below.';
-        $('retry').hidden = false;
-      }
+      if (loading) return;
+      loading = true; failures = 0; jobs = []; detailed.clear();
+      $('retry').hidden = true; render();
+      const tasks = [
+        async () => {
+          const data = await getJson('https://jobicy.com/api/jobs?count=100&geo=japan');
+          if (!Array.isArray(data.jobs)) throw new Error('Invalid feed');
+          jobs.push(...data.jobs.map(j => ({...j, source:'Jobicy'})));
+        },
+        ...boards.map(board => async () => {
+          const data = await getJson('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs');
+          if (!Array.isArray(data.jobs)) throw new Error('Invalid feed');
+          jobs.push(...data.jobs.filter(j => japan.test(j.location?.name || '')).map(j => mapBoard(j, board)));
+        })
+      ];
+      let next = 0;
+      await Promise.all(Array.from({length:4}, async () => {
+        while (next < tasks.length) {
+          const task = tasks[next++];
+          try { await task(); } catch { failures++; }
+          render();
+        }
+      }));
+      loading = false; $('retry').hidden = !failures; render();
+      ensureDescriptions();
+    }
+    async function ensureDescriptions() {
+      if (loading || detailsLoading || (!$('language').value && !$('type').value)) return;
+      const pending = [...new Set(jobs.filter(j => j.board && !detailed.has(j.board)).map(j => j.board))];
+      if (!pending.length) return;
+      detailsLoading = true; render();
+      let next = 0;
+      await Promise.all(Array.from({length:Math.min(3,pending.length)}, async () => {
+        while (next < pending.length) {
+          const board = pending[next++];
+          try {
+            const data = await getJson('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs?content=true');
+            if (!Array.isArray(data.jobs)) throw new Error('Invalid feed');
+            const descriptions = new Map(data.jobs.map(j => [board + ':' + j.id, j.content || '']));
+            jobs.filter(j => j.board === board).forEach(j => {
+              j.jobDescription = descriptions.get(j.id) || '';
+              const text = plain(j.jobTitle + ' ' + j.jobDescription);
+              j.jobType = [];
+              if (/\bfull[ -]time\b/i.test(text)) j.jobType.push('Full-Time');
+              if (/\bpart[ -]time\b/i.test(text)) j.jobType.push('Part-Time');
+              if (/\b(internship|intern)\b/i.test(j.jobTitle)) j.jobType.push('Internship');
+              if (/\bcontract (role|position|job)\b/i.test(text)) j.jobType.push('Contract');
+            });
+            detailed.add(board);
+          } catch { failures++; }
+        }
+      }));
+      detailsLoading = false; $('retry').hidden = !failures; render();
     }
     $('filters').addEventListener('submit', e => e.preventDefault());
-    $('filters').addEventListener('input', () => { if ($('retry').hidden) render(); });
-    $('filters').addEventListener('reset', () => setTimeout(() => { if ($('retry').hidden) render(); }, 0));
+    $('filters').addEventListener('input', () => { render(); ensureDescriptions(); });
+    $('filters').addEventListener('reset', () => setTimeout(render, 0));
     document.querySelectorAll('[data-preset]').forEach(a => a.addEventListener('click', () => {
       $('filters').reset();
       if (a.dataset.preset === 'entry') $('audience').value = 'entry';
       if (a.dataset.preset === 'language') $('language').value = 'no-japanese';
-      if ($('retry').hidden) render();
+      render(); ensureDescriptions();
     }));
     $('retry').addEventListener('click', loadJobs);
     loadJobs();

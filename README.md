@@ -8,7 +8,9 @@ Hokkaido Work is a job-search resource for international students, career restar
 
 ## Project scope
 
-This repository currently contains a static landing page introducing the project and its intended audience. Job listings and application tools are not live yet.
+The GitHub Pages site includes an interactive job board. It retrieves recent remote listings eligible for Japan from the public Jobicy API and supports keyword, employment type, early-career, and explicit no-Japanese-required filters. Each listing links to Jobicy. The site also links to Japan job searches for on-site opportunities. Applicants should verify eligibility and language requirements with the employer.
+
+The browser loads the feed directly. If it is unavailable, visitors can retry or use the external search links. The feed covers remote roles and does not provide comprehensive on-site Hokkaido listings.
 
 ## Search topics
 
